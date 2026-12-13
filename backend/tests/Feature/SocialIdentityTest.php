@@ -111,6 +111,19 @@ class SocialIdentityTest extends TestCase
         $this->assertDatabaseCount('social_identities', 0);
     }
 
+    public function test_a_passwordless_social_account_deletes_itself_with_the_typed_confirmation_only(): void
+    {
+        $session = $this->postJson('/api/v1/auth/social/google', ['id_token' => $this->signed(), 'username' => 'deniz', 'name' => 'Deniz Kaya',
+            'birth_date' => '1995-01-01', 'city_id' => City::first()->id, 'accepted_terms' => true])->assertCreated()->json('data.token');
+        app('auth')->forgetGuards();
+        $this->withToken($session)->deleteJson('/api/v1/auth/account', [])->assertUnprocessable()->assertJsonValidationErrors('confirmation');
+        app('auth')->forgetGuards();
+        $this->withToken($session)->deleteJson('/api/v1/auth/account', ['password' => null, 'confirmation' => 'SİL'])->assertOk();
+        $this->assertDatabaseHas('users', ['account_status' => 'deleted']);
+        $this->assertDatabaseCount('social_identities', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
     public function test_a_password_reset_gives_a_social_account_its_own_app_password(): void
     {
         $this->postJson('/api/v1/auth/social/google', ['id_token' => $this->signed(), 'username' => 'deniz', 'name' => 'Deniz',

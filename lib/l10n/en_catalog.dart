@@ -449,6 +449,8 @@ const enCatalog = <String, String>{
   'Gizlilik ihlali': 'Privacy violation',
   'Hesabın kalıcı olarak kapatılır.':
       'Your account will be permanently closed.',
+  'Hesabın ve kişisel verilerin kalıcı olarak silinir. Profilin, paylaşımların, mesajların, fotoğrafların ve konum verilerin kaldırılır. Bu işlem geri alınamaz. Diğer kişilerin sohbetleri bozulmasın diye kimlik bilgisi içermeyen boş kayıtlar kalabilir.':
+      'Your account and personal data are permanently deleted. Your profile, posts, messages, photos and location data are removed. This can’t be undone. Empty records with no identity details may remain so other people’s conversations keep working.',
   'Devam etmek için aşağıya SİL yaz.': 'Type DELETE below to continue.',
 
   // Comments & posts
@@ -946,7 +948,6 @@ const enCatalog = <String, String>{
   'Şikâyetinin nedeni karşı tarafa gösterilmez.':
       'The reason for your report isn’t shown to the other person.',
   'Gitmene üzüldük.': 'We’re sorry to see you go.',
-  'Hesabın kalıcı olarak kapatılır. Profilin ve içeriklerin görünmez olur; oturumların, kayıtlı cihazların ve konum verilerin temizlenir. Bu işlem geri alınamaz. İlişkilerin bütünlüğü için kimlik bilgisi içermeyen kayıtlar kalabilir.': 'Your account is closed permanently. Your profile and content become invisible; your sessions, saved devices and location data are erased. This can’t be undone. Records that contain no identity details may remain to keep relationships consistent.',
   'Bilgilere ulaşılamadı. Bağlantını kontrol edip tekrar dene.':
       'Couldn’t load the information. Check your connection and try again.',
   'SenMiydin? topluluğunda saygı ve güven esastır. Kesin konum ve kişisel bilgileri izinsiz paylaşma. Gizlilik tercihlerini ayarlardan yönetebilirsin.': 'Respect and trust are the foundation of the SenMiydin? community. Don’t share exact locations or personal information without permission. You can manage your privacy preferences in Settings.',
@@ -1074,8 +1075,6 @@ const enCatalog = <String, String>{
       'Your Google / Apple password is never asked for or used here. We’ll send a code to your email; with it you set a separate app password for SenMiydin?. After setting it you’ll be asked to sign in again.',
   'Kod Gönder': 'Send Code',
   'Konumunu seç.': 'Choose your location.',
-  'Silmeyi onaylamak için {0} ile yeniden doğrulaman istenecek. {0} şifren uygulamaya gönderilmez.':
-      'To confirm the deletion you’ll be asked to verify again with {0}. Your {0} password is never sent to the app.',
   'Uygulama şifresi oluştur': 'Create app password',
   'İsteğe bağlı · Google / Apple şifren istenmez':
       'Optional · Your Google / Apple password isn’t asked for',

@@ -14,9 +14,10 @@ use Illuminate\Validation\ValidationException;
 class AccountDeletionController
 {
     /**
-     * Deleting an account always needs a fresh proof of identity:
-     *  - the app password, or
-     *  - for an account that signs in with Google / Apple, a new sign-in with that same provider account.
+     * What confirms a deletion:
+     *  - an account with an app password: that password;
+     *  - a Google / Apple account without one: the signed-in session and the typed confirmation word only.
+     * Older app versions still send a fresh provider sign-in; it is verified as before.
      * The provider password is never asked for or seen by the app.
      */
     public function __invoke(Request $request, EraseAccount $erasure, IdentityVerifier $verifier)
@@ -41,9 +42,14 @@ class AccountDeletionController
             if (! $own) {
                 throw ValidationException::withMessages(['id_token' => 'Bu doğrulama bu hesaba ait değil. Hesabına bağlı Google / Apple hesabıyla doğrula.']);
             }
+        } elseif (! ($user->has_password ?? true)) {
+            // A Google / Apple account has no app password. Nothing extra is asked (App Store guideline 5.1.1(v)):
+            // the signed-in session plus the typed confirmation are enough.
+            // 'prohibited': such an account never had a password, so one that is sent can only be a mistake.
+            $request->validate(['password' => 'prohibited', 'confirmation' => 'required|in:SİL,DELETE']);
         } else {
             $data = $request->validate(['password' => AuthController::currentPasswordRules(), 'confirmation' => 'required|in:SİL,DELETE']);
-            if (! ($user->has_password ?? true) || ! Hash::check($data['password'], $user->password)) {
+            if (! Hash::check($data['password'], $user->password)) {
                 throw ValidationException::withMessages(['password' => 'Şifren hatalı.']);
             }
         }

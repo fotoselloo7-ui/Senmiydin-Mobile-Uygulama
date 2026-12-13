@@ -399,7 +399,8 @@ void main() {
       await tester.pumpWidget(app(store, const DeleteAccountPage()));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('delete-password')), findsNothing);
-      expect(find.textContaining('Google ile yeniden doğrulaman istenecek'), findsOneWidget);
+      expect(find.textContaining('yeniden doğrulaman'), findsNothing, reason: 'no extra sign-in step to delete');
+      expect(find.textContaining('kalıcı olarak silinir'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });

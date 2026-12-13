@@ -53,13 +53,21 @@ class GoogleAdsPlatform implements AdsPlatform {
     );
     // A consent callback that never fires must not freeze the ads service: after the timeout it simply means no ads.
     await updated.future.timeout(_consentTimeout, onTimeout: () {});
-    final shown = Completer<void>();
-    await ConsentForm.loadAndShowConsentFormIfRequired((_) => shown.complete());
-    await shown.future.timeout(_consentTimeout, onTimeout: () {});
+    // iOS never tracks, so it never shows the consent / tracking form (App Store guideline 5.1.2). Where consent would
+    // be required, canRequestAds() stays false and no ad is requested.
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    if (!ios) {
+      final shown = Completer<void>();
+      await ConsentForm.loadAndShowConsentFormIfRequired(
+        (_) => shown.complete(),
+      );
+      await shown.future.timeout(_consentTimeout, onTimeout: () {});
+    }
     final can = await consent.canRequestAds();
     final options =
+        !ios &&
         await consent.getPrivacyOptionsRequirementStatus() ==
-        PrivacyOptionsRequirementStatus.required;
+            PrivacyOptionsRequirementStatus.required;
     if (can) {
       await MobileAds.instance.updateRequestConfiguration(
         RequestConfiguration(
