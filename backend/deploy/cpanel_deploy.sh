@@ -90,7 +90,19 @@ fi
 # Scheduler + queue worker (shared hosting: one worker pass per minute).
 CRON_SCHED="* * * * * cd $APP && $P artisan schedule:run >> /dev/null 2>&1"
 CRON_QUEUE="* * * * * cd $APP && $P artisan queue:work --stop-when-empty --max-time=55 --tries=3 >> /dev/null 2>&1"
-{ crontab -l 2>/dev/null | grep -v "senmiydin_src/backend" || true; echo "$CRON_SCHED"; echo "$CRON_QUEUE"; } | crontab -
+# The crontab is shared with the other sites on this account: reading and writing it in one pipeline once emptied it, so it
+# is left alone when both lines exist, and otherwise rebuilt in a file that must still hold every other line.
+CRON_OLD="$(mktemp)"; CRON_NEW="$(mktemp)"
+crontab -l > "$CRON_OLD" 2>/dev/null || true
+if ! { grep -qxF "$CRON_SCHED" "$CRON_OLD" && grep -qxF "$CRON_QUEUE" "$CRON_OLD"; }; then
+  grep -v "senmiydin_src/backend" "$CRON_OLD" > "$CRON_NEW" || true
+  OTHERS="$(wc -l < "$CRON_NEW")"
+  printf '%s\n%s\n' "$CRON_SCHED" "$CRON_QUEUE" >> "$CRON_NEW"
+  cp "$CRON_OLD" "$HOME/crontab.before-senmiydin-deploy"
+  crontab "$CRON_NEW"
+  [ "$(crontab -l | wc -l)" -ge "$((OTHERS + 2))" ] || { crontab "$CRON_OLD"; echo "crontab could not be updated safely; the previous one was restored"; exit 1; }
+fi
+rm -f "$CRON_OLD" "$CRON_NEW"
 
 chmod -R ug+rwX storage bootstrap/cache
 echo "== deploy finished"

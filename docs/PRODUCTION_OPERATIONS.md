@@ -123,3 +123,5 @@ Destek: `destek@senmiydin.tr`, genel / KVKK iletişimi: `info@senmiydin.tr`. Ür
 - **Kayıtlı kullanıcı sayacı:** Ana sayfadaki sayı `App\Website\MemberCount` ile canlı `users` tablosundan hesaplanır (2 dakika önbellek). Kayıt yalnız mobil uygulamadan yapılabildiği için her etkin hesap bir mobil kullanıcıdır. Mağaza testi / ekip hesapları sunucudaki `.env` → `COUNTER_EXCLUDED_ACCOUNTS` (virgülle kullanıcı adı veya e-posta) ile hariç tutulur, ardından `php artisan config:cache` çalıştırılır.
 - **Süper yönetici:** `php artisan admin:owner <e-posta> [--from=<eski e-posta>]` hesabı oluşturur veya günceller; parolayı görünmez girişle sorar.
 - **Dağıtım:** Mağaza incelemesi sürerken `SKIP_REVIEW_ACCOUNT=1 bash backend/deploy/cpanel_deploy.sh` inceleme hesabına dokunmaz.
+- **Posta sunucusu:** cPanel makinesinde posta servisi yoktur (25/465/587 kapalı). Posta kutuları TürkTicaret → E-posta İşlemleri → Kurumsal E-posta Yönetimi'nde açılır; SMTP `smtp.turkticaret.net`, 465 SSL/TLS veya 587 STARTTLS, kullanıcı adı tam e-posta adresidir.
+- **Cron:** Hesaptaki crontab diğer sitelerle ortaktır; dağıtım betiği SenMiydin satırları zaten varsa crontab'a dokunmaz.
