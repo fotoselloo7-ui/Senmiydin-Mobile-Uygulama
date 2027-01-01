@@ -54,6 +54,7 @@ final class Readiness
         $add('Public storage link absent or audited', !is_link(public_path('storage')) && !is_dir(public_path('storage')), 'configuration', 'WARNING');
         $add('Cron scheduler installed (operator confirmation)', (bool) config('deployment.scheduler_configured'), 'external');
         $add('Queue worker installed (operator confirmation)', (bool) config('deployment.worker_configured'), 'external');
+        app(\App\Administration\MailSettings::class)->apply();
         $smtp = config('mail.mailers.smtp');
         $mailHost = $smtp['host'] ?? '';
         $add('Production SMTP', config('mail.default') === 'smtp' && filled($mailHost)

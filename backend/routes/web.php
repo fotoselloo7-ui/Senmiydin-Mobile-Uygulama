@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\MailController;
 use App\Http\Controllers\Admin\MapNotesController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\RecordsController;
@@ -58,6 +59,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('map-notes/{id}', [MapNotesController::class, 'detail'])->whereNumber('id')->name('map-notes.detail');
         Route::post('map-notes/{id}/moderate', [MapNotesController::class, 'moderate'])->whereNumber('id')->name('map-notes.moderate');
         Route::post('map-note-replies/{id}/moderate', [MapNotesController::class, 'moderateReply'])->whereNumber('id')->name('map-note-replies.moderate');
+        Route::get('mail', [MailController::class, 'index'])->middleware(AdminAccess::class.':system')->name('mail.index');
         Route::get('{section}', [RecordsController::class, 'index'])->name('index');
         Route::get('{section}/{id}', [RecordsController::class, 'detail'])->whereNumber('id')->name('detail');
         Route::post('users/{id}', [ModerationController::class, 'user'])->whereNumber('id')->name('user.action');
@@ -68,6 +70,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware(AdminAccess::class.':system')->group(function (): void {
         Route::post('featured/{id}', [ModerationController::class, 'featured'])->whereNumber('id')->name('featured.update');
         Route::post('settings', [SystemController::class, 'settings'])->name('settings.update');
+        Route::post('mail', [MailController::class, 'update'])->name('mail.update');
+        Route::post('mail/test', [MailController::class, 'test'])->middleware('throttle:6,1')->name('mail.test');
         Route::post('interests/{id?}', [SystemController::class, 'interest'])->whereNumber('id')->name('interests.save');
         Route::post('cities/{id}', [SystemController::class, 'city'])->whereNumber('id')->name('cities.update');
         Route::post('legal/{slug}', [SystemController::class, 'legal'])->name('legal.update');

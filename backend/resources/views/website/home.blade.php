@@ -32,6 +32,8 @@ $gallery = [
                 <a class="h-textlink" href="#harita-notlari">Dijital mektuplara göz at {!! $icon['arrow'] !!}</a>
             </div>
 
+            @include('website.members')
+
             <ul class="h-trust" aria-label="Kısaca">
                 <li><span class="t-blue">{!! $icon['check'] !!}</span> Karşılıklı onay</li>
                 <li><span class="t-blue">{!! $icon['shield'] !!}</span> Kesin konum paylaşılmaz</li>

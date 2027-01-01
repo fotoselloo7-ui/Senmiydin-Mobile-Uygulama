@@ -3,7 +3,7 @@
 @if($slug === '')
     @push('head')
         <link rel="preload" as="image" type="image/webp" href="{{ asset('web/hero-istanbul-tram.webp') }}" fetchpriority="high">
-        <link rel="stylesheet" href="{{ asset('web/home.css') }}">
+        <link rel="stylesheet" href="{{ asset('web/home.css') }}?v={{ filemtime(public_path('web/home.css')) }}">
     @endpush
 @endif
 

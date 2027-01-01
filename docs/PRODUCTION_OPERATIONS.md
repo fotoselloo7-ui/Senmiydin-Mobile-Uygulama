@@ -116,3 +116,10 @@ Destek: `destek@senmiydin.tr`, genel / KVKK iletişimi: `info@senmiydin.tr`. Ür
 - **Yapılanlar:** composer (no-dev), migrate (tüm göçler), seed (şehirler/ilgi alanları), `config/route/view:cache`, `app:review-account` (**review** hesabı hazır), cron: `schedule:run` + dakikalık `queue:work --stop-when-empty`.
 - **`app:check`:** SMTP, FCM, Google OAuth audience, Apple OAuth + imzalama **OK**. MISSING: final marka bayrağı, App Store / Play mağaza URL'leri, operatör kimliği + hukuk CMS onayı, üretim süper yöneticisi.
 - **DNS / SSL:** yetkili NS (ns1-3.turkticaret.net) artık 31.186.11.46 döndürüyor; genel çözücüler önbellekten eski park IP'sini (31.186.11.254) gösterebilir. AutoSSL başlatıldı; HTTP → HTTPS 308 yönlendirmesi çalışıyor, API HTTPS istiyor.
+
+## E-posta, sayaç ve süper yönetici (1 Ocak 2027)
+
+- **SMTP:** Yönetim paneli → "E-posta (SMTP)" (`/admin/mail`). Kayıt `system_settings.smtp` içinde `APP_KEY` ile şifrelidir, panelde ve işlem günlüğünde şifre görünmez. Panelden kaydedilene kadar `.env` içindeki `MAIL_*` değerleri geçerlidir; kaydedilince panel değerleri hem anlık hem kuyruktaki gönderimlerde kullanılır. `APP_KEY` değişirse SMTP şifresi yeniden girilmelidir.
+- **Kayıtlı kullanıcı sayacı:** Ana sayfadaki sayı `App\Website\MemberCount` ile canlı `users` tablosundan hesaplanır (2 dakika önbellek). Kayıt yalnız mobil uygulamadan yapılabildiği için her etkin hesap bir mobil kullanıcıdır. Mağaza testi / ekip hesapları sunucudaki `.env` → `COUNTER_EXCLUDED_ACCOUNTS` (virgülle kullanıcı adı veya e-posta) ile hariç tutulur, ardından `php artisan config:cache` çalıştırılır.
+- **Süper yönetici:** `php artisan admin:owner <e-posta> [--from=<eski e-posta>]` hesabı oluşturur veya günceller; parolayı görünmez girişle sorar.
+- **Dağıtım:** Mağaza incelemesi sürerken `SKIP_REVIEW_ACCOUNT=1 bash backend/deploy/cpanel_deploy.sh` inceleme hesabına dokunmaz.

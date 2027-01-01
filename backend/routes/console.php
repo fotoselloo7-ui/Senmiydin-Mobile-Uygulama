@@ -76,6 +76,35 @@ Artisan::command('admin:create {email} {--moderator}', function (): int {
     return 0;
 })->purpose('Create an administrator without passing a password in the command line');
 
+Artisan::command('admin:owner {email} {--from= : Current e-mail of the administrator to change}', function (): int {
+    $email = \Illuminate\Support\Str::lower(trim($this->argument('email')));
+    $from = \Illuminate\Support\Str::lower(trim($this->option('from') ?: $email));
+    $admin = App\Models\Admin::where('email', $from)->first();
+    if (! $admin && $this->option('from')) {
+        $this->error('Bu e-postayla bir yönetici yok: '.$from);
+        return 1;
+    }
+    $password = $this->secret('Yeni parola (en az 10 karakter, yazarken görünmez)');
+    $confirmation = $this->secret('Parolayı doğrula');
+    $validator = \Illuminate\Support\Facades\Validator::make(
+        ['email' => $email, 'password' => $password, 'password_confirmation' => $confirmation],
+        ['email' => ['required', 'email', 'max:254', \Illuminate\Validation\Rule::unique('admins', 'email')->ignore($admin?->id)],
+            'password' => ['required', 'string', 'min:10', 'confirmed', fn ($attribute, $value, $fail) =>
+                strlen($value) > 72 ? $fail('Parola en fazla 72 bayt olabilir.') : null]],
+    );
+    if ($validator->fails()) {
+        foreach ($validator->errors()->all() as $error) {
+            $this->error($error);
+        }
+        return 1;
+    }
+    $created = ! $admin;
+    $admin ??= new App\Models\Admin(['name' => 'Yönetici']);
+    $admin->fill(['email' => $email, 'password' => $password, 'role' => 'super_admin', 'is_active' => true])->save();
+    $this->info($created ? 'Süper yönetici oluşturuldu.' : 'Yönetici güncellendi (süper yönetici, aktif).');
+    return 0;
+})->purpose('Create or update the owner super administrator; the password is asked for, never passed as an argument');
+
 Artisan::command('media:cleanup', fn () => app(\App\Accounts\MediaCleanup::class)->run() === 0 ? 0 : 1)
     ->purpose('Retry removal of erased account media');
 Schedule::command('media:cleanup')->everyTenMinutes()->withoutOverlapping();

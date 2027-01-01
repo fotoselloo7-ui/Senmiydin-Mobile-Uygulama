@@ -9,6 +9,7 @@
 #   ~/senmiydin_secrets/       firebase-adminsdk.json, AuthKey_<APPLE_KEY_ID>.p8, REVIEW_ACCOUNT.txt (mode 600)
 #
 # Usage: bash ~/senmiydin_src/backend/deploy/cpanel_deploy.sh
+#        SKIP_REVIEW_ACCOUNT=1 leaves the store-review account exactly as it is (use it while a review is running).
 set -euo pipefail
 
 P=/opt/cpanel/ea-php83/root/usr/bin/php
@@ -76,7 +77,7 @@ setenv QUEUE_WORKER_CONFIGURED true
 "$P" artisan up
 
 # Review account (password from the private REVIEW_ACCOUNT.txt; never printed).
-if [ -f "$SECRETS/REVIEW_ACCOUNT.txt" ]; then
+if [ -z "${SKIP_REVIEW_ACCOUNT:-}" ] && [ -f "$SECRETS/REVIEW_ACCOUNT.txt" ]; then
   REVIEW_ACCOUNT_PASSWORD="$(sed -n 's/^password: //p' "$SECRETS/REVIEW_ACCOUNT.txt")" "$P" artisan app:review-account
 fi
 

@@ -32,6 +32,8 @@ $gallery = [
                 <a class="h-textlink" href="#harita-notlari">Browse the digital letters {!! $icon['arrow'] !!}</a>
             </div>
 
+            @include('website.members')
+
             <ul class="h-trust" aria-label="In short">
                 <li><span class="t-blue">{!! $icon['check'] !!}</span> Mutual approval</li>
                 <li><span class="t-blue">{!! $icon['shield'] !!}</span> Exact location is never shared</li>

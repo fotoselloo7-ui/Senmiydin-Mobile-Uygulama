@@ -92,6 +92,7 @@ class User extends Authenticatable
 
     public function sendPasswordResetNotification($token): void
     {
+        app(\App\Administration\MailSettings::class)->apply();
         if (app()->environment('production') && in_array(config('mail.default'), ['log', 'array'], true)) {
             abort(503);
         }

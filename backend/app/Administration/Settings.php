@@ -37,7 +37,7 @@ final class Settings
 
     public function all(): array
     {
-        return $this->values ??= DB::table('system_settings')->pluck('value', 'key')
+        return $this->values ??= DB::table('system_settings')->where('key', '!=', MailSettings::KEY)->pluck('value', 'key')
             ->map(fn ($value) => json_decode($value, true))->all() + [
                 'app_name' => 'SenMiydin?', 'support_email' => config('website.support_email'),
                 'app_store_url' => '', 'play_store_url' => '', 'web_cta' => 'Şehrinde seni bekleyen karşılaşmaları keşfet.', 'web_announcement' => '',

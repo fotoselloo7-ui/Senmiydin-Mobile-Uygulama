@@ -55,6 +55,7 @@ final class Site
             'rights' => 'All rights reserved.', 'switch_label' => 'Türkçe', 'switch_aria' => 'Türkçe oku', 'lang' => 'en', 'og_locale' => 'en_US',
             'title_home' => ' | Some encounters should not stay unfinished',
             'stores_aria' => 'App stores', 'stores_from' => 'Get it on', 'stores_soon' => 'Soon', 'stores_download' => 'Download',
+            'members' => 'Registered Mobile Users', 'members_one' => 'Registered Mobile User', 'members_sub' => 'Become part of the stories left unfinished.',
         ] : [
             'skip' => 'İçeriğe geç', 'menu_open' => 'Menüyü aç', 'main_nav' => 'Ana menü', 'cta' => 'Uygulamayı Keşfet',
             'nav' => [['nasil-calisir', 'Nasıl Çalışır', 'nasil-calisir'], ['#harita-notlari', 'Harita Notları', null], ['ozellikler', 'Özellikler', 'ozellikler'], ['guvenlik', 'Güvenlik', 'guvenlik'], ['iletisim', 'İletişim', 'iletisim']],
@@ -64,6 +65,7 @@ final class Site
             'rights' => 'Tüm hakları saklıdır.', 'switch_label' => 'English', 'switch_aria' => 'Read in English', 'lang' => 'tr', 'og_locale' => 'tr_TR',
             'title_home' => ' | Bazı karşılaşmalar yarım kalmasın',
             'stores_aria' => 'Uygulama mağazaları', 'stores_from' => '', 'stores_soon' => 'Yakında', 'stores_download' => 'İndirin',
+            'members' => 'Kayıtlı Mobil Kullanıcı', 'members_one' => 'Kayıtlı Mobil Kullanıcı', 'members_sub' => 'Sen de yarım kalan hikâyelerin bir parçası ol.',
         ];
     }
 

@@ -55,6 +55,11 @@
 .h-textlink:hover { color: var(--color-primary-hover); }
 .h-textlink svg { transition: transform .2s ease; }
 .h-textlink:hover svg { transform: translateX(3px); }
+.h-members { display: flex; align-items: center; gap: .95rem; width: fit-content; max-width: 100%; margin: 0 0 1.5rem; padding: .8rem 1.35rem .8rem .8rem; background: #fff; border: 1px solid var(--color-border-lilac); border-radius: 20px; }
+.h-members-icon { flex: none; display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: 14px; background: var(--color-brand-purple); color: #fff; }
+.h-members p { margin: 0; color: #475569; font-size: .92rem; line-height: 1.4; }
+.h-members strong { display: block; color: var(--ink); font-size: 1.02rem; font-weight: 700; }
+.h-members b { margin-right: .15rem; color: var(--color-brand-purple); font-size: 1.6rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .h-trust { list-style: none; display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; margin: 0; padding: 0; color: #475569; font-size: .9rem; font-weight: 600; }
 .h-trust li { display: inline-flex; align-items: center; gap: .4rem; }
 .t-blue { color: var(--color-blue-accent); display: inline-flex; }

@@ -21,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
             default => new \App\Places\NoPlaceProvider,
         });
         $this->app->singleton(\App\Places\PlaceDirectory::class);
+        // Only when something is about to be mailed: no query on other requests, and nothing ends up in config:cache.
+        $this->app->beforeResolving('mail.manager', fn () => app(\App\Administration\MailSettings::class)->apply());
     }
 
     public function boot(): void

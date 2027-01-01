@@ -23,7 +23,7 @@ class RecordsController
         'users' => 'Kullanıcılar', 'posts' => 'Paylaşımlar', 'comments' => 'Yorumlar',
         'encounters' => 'Karşılaşmalar', 'map-notes' => 'Harita Notları', 'memories' => 'Anılar', 'featured' => 'Öne çıkanlar', 'reports' => 'Şikâyetler',
         'blocks' => 'Engellemeler', 'interests' => 'Hobiler', 'cities' => 'Şehirler', 'types' => 'İçerik türleri',
-        'modules' => 'Ana sayfa modülleri', 'announcements' => 'Duyurular', 'settings' => 'Ayarlar',
+        'modules' => 'Ana sayfa modülleri', 'announcements' => 'Duyurular', 'settings' => 'Ayarlar', 'mail' => 'E-posta (SMTP)',
         'legal' => 'Web içerikleri', 'requests' => 'Destek talepleri', 'roles' => 'Yöneticiler ve roller',
         'audit' => 'İşlem günlüğü',
     ];
