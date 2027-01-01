@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\MailController;
 use App\Http\Controllers\Admin\MapNotesController;
 use App\Http\Controllers\Admin\ModerationController;
+use App\Http\Controllers\Admin\PasswordLinkController;
 use App\Http\Controllers\Admin\RecordsController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SystemController;
@@ -46,6 +47,11 @@ Route::get('/robots.txt', [WebsiteController::class, 'robots']);
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('login', [SessionController::class, 'create'])->name('login');
     Route::post('login', [SessionController::class, 'store'])->middleware('throttle:admin-login')->name('login.store');
+    // One-time link printed by `admin:owner --link` on the server; nothing on the site hands it out.
+    Route::middleware(['signed:relative', 'throttle:10,1'])->group(function (): void {
+        Route::get('set-password/{admin}/{state}', [PasswordLinkController::class, 'show'])->whereNumber('admin')->name('password.show');
+        Route::post('set-password/{admin}/{state}', [PasswordLinkController::class, 'store'])->whereNumber('admin')->name('password.store');
+    });
     Route::middleware(AdminAccess::class)->group(function (): void {
         Route::get('/', [RecordsController::class, 'dashboard'])->name('dashboard');
         Route::post('logout', [SessionController::class, 'destroy'])->name('logout');

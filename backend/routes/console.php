@@ -76,13 +76,24 @@ Artisan::command('admin:create {email} {--moderator}', function (): int {
     return 0;
 })->purpose('Create an administrator without passing a password in the command line');
 
-Artisan::command('admin:owner {email} {--from= : Current e-mail of the administrator to change}', function (): int {
+Artisan::command('admin:owner {email} {--from= : Current e-mail of the administrator to change} {--link : Print a one-time web link for choosing the password instead of asking here}', function (): int {
     $email = \Illuminate\Support\Str::lower(trim($this->argument('email')));
     $from = \Illuminate\Support\Str::lower(trim($this->option('from') ?: $email));
     $admin = App\Models\Admin::where('email', $from)->first();
     if (! $admin && $this->option('from')) {
         $this->error('Bu e-postayla bir yönetici yok: '.$from);
         return 1;
+    }
+    if ($this->option('link')) {
+        if (\Illuminate\Support\Facades\Validator::make(['email' => $email], ['email' => ['required', 'email', 'max:254',
+            \Illuminate\Validation\Rule::unique('admins', 'email')->ignore($admin?->id)]])->fails()) {
+            $this->error('E-posta geçersiz veya başka bir yöneticide kayıtlı.');
+            return 1;
+        }
+        $admin ??= new App\Models\Admin(['name' => 'Yönetici', 'password' => \Illuminate\Support\Str::random(48)]);
+        $admin->fill(['email' => $email, 'role' => 'super_admin', 'is_active' => true])->save();
+        $this->line(App\Http\Controllers\Admin\PasswordLinkController::link($admin));
+        return 0;
     }
     $password = $this->secret('Yeni parola (en az 10 karakter, yazarken görünmez)');
     $confirmation = $this->secret('Parolayı doğrula');

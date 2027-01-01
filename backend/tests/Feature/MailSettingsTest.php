@@ -102,4 +102,32 @@ class MailSettingsTest extends TestCase
         $this->assertSame(['new@example.test', 'super_admin', true], [$admin->email, $admin->role, $admin->is_active]);
         $this->assertTrue(Hash::check('second-pass-2', $admin->password));
     }
+
+    public function test_the_one_time_link_lets_the_owner_choose_a_password_once(): void
+    {
+        $admin = $this->admin('moderator');
+        $old = $admin->password;
+        \Illuminate\Support\Facades\Artisan::call('admin:owner', ['email' => 'owner@example.test', '--from' => $admin->email, '--link' => true]);
+        $link = parse_url(trim(\Illuminate\Support\Facades\Artisan::output()));
+        $path = $link['path'].'?'.$link['query'];
+        $this->assertSame(['owner@example.test', 'super_admin', $old], [$admin->refresh()->email, $admin->role, $admin->password]);
+
+        $this->get($path)->assertOk()->assertSee('owner@example.test')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get($link['path'])->assertForbidden();
+        $this->get(str_replace('/'.$admin->id.'/', '/999/', $path))->assertForbidden();
+        $this->post($path, ['password' => 'short', 'password_confirmation' => 'short'])->assertSessionHasErrors('password');
+        $this->post($path, ['password' => 'chosen-pass-1', 'password_confirmation' => 'different-1'])->assertSessionHasErrors('password');
+        $this->post($path, ['password' => 'chosen-pass-1', 'password_confirmation' => 'chosen-pass-1'])->assertRedirect('/admin/login');
+        $this->assertTrue(Hash::check('chosen-pass-1', $admin->refresh()->password));
+        $this->post($path, ['password' => 'again-pass-2', 'password_confirmation' => 'again-pass-2'])->assertForbidden();
+        $this->post('/admin/login', ['email' => 'owner@example.test', 'password' => 'chosen-pass-1'])->assertRedirect('/admin');
+    }
+
+    public function test_the_one_time_link_expires(): void
+    {
+        $admin = $this->admin();
+        $link = parse_url(\App\Http\Controllers\Admin\PasswordLinkController::link($admin));
+        $this->travel(31)->minutes();
+        $this->get($link['path'].'?'.$link['query'])->assertForbidden();
+    }
 }
