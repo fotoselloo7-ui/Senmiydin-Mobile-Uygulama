@@ -14,7 +14,8 @@ final class Settings
         'moderation_repeat_seconds' => 'Tekrar kontrol süresi (saniye)',
         'app_name' => 'Uygulama adı', 'support_email' => 'Destek e-postası',
         'app_store_url' => 'App Store bağlantısı', 'play_store_url' => 'Google Play bağlantısı',
-        'web_cta' => 'Web çağrı metni', 'web_announcement' => 'Public site duyurusu', 'minimum_age' => 'Minimum kayıt yaşı',
+        'web_cta' => 'Web çağrı metni', 'web_announcement' => 'Public site duyurusu',
+        'member_count_enabled' => 'Web sitesinde kayıtlı kullanıcı sayacı', 'minimum_age' => 'Minimum kayıt yaşı',
         'max_post_photos' => 'Paylaşım başına fotoğraf sınırı', 'location_history_days' => 'Konum geçmişi saklama süresi (gün)',
         'maintenance_mode' => 'Bakım modu', 'maintenance_message' => 'Bakım mesajı',
         'registrations_enabled' => 'Yeni kayıtlar', 'anonymous_posts_enabled' => 'Anonim paylaşımlar',
@@ -31,6 +32,7 @@ final class Settings
     public const SWITCHES = [
         'maintenance_mode', 'registrations_enabled', 'anonymous_posts_enabled', 'encounters_enabled',
         'nearby_enabled', 'featured_enabled', 'nearby_notes_enabled', 'messaging_enabled', 'announcements_enabled', 'ads_enabled',
+        'member_count_enabled',
     ];
 
     private ?array $values = null;
@@ -52,6 +54,8 @@ final class Settings
                 'nearby_enabled' => true, 'featured_enabled' => true, 'nearby_notes_enabled' => true, 'messaging_enabled' => true, 'announcements_enabled' => true,
                 // Native feed ads are on by default; the app still renders none without real ad unit ids in release builds.
                 'ads_enabled' => true, 'feed_ad_interval' => 11,
+                // The home page figure can be hidden, never edited: it always is the real count (App\Website\MemberCount).
+                'member_count_enabled' => true,
                 // Operator identity for the legal pages. Never pre-filled: the operator supplies the real values.
                 'operator_name' => '', 'operator_address' => '', 'operator_registration' => '', 'operator_contact_email' => config('website.contact_email') ?? '',
             ];

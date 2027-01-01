@@ -1,4 +1,4 @@
-@php($members = app(\App\Website\MemberCount::class)->get())
+@php($members = $settings['member_count_enabled'] ? app(\App\Website\MemberCount::class)->get() : 0)
 @if($members > 0)
 <div class="h-members">
     <span class="h-members-icon" aria-hidden="true">{!! $icon['users'] !!}</span>

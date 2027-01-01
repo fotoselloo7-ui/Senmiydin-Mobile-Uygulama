@@ -51,6 +51,21 @@ class MemberCountTest extends TestCase
         $this->get('/ozellikler')->assertDontSee('Kayıtlı Mobil Kullanıcı');
     }
 
+    public function test_the_administrator_can_hide_the_figure_and_show_it_again(): void
+    {
+        $this->member('deniz', 'deniz@mail.test');
+        $admin = Admin::create(['name' => 'Yönetici', 'email' => 'boss@mail.test', 'password' => 'Secret1234!', 'role' => 'super_admin']);
+        $this->actingAs($admin, 'admin')->get('/admin/settings')->assertOk()->assertSee('name="member_count_enabled"', false);
+
+        $this->post('/admin/settings', ['member_count_enabled' => '0'])->assertSessionHasNoErrors();
+        $this->get('/')->assertOk()->assertDontSee('Kayıtlı Mobil Kullanıcı');
+        $this->get('/en')->assertOk()->assertDontSee('Registered Mobile User');
+
+        $this->post('/admin/settings', ['member_count_enabled' => '1'])->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('<b>1</b> Kayıtlı Mobil Kullanıcı', false);
+        $this->get('/en')->assertSee('<b>1</b> Registered Mobile User', false);
+    }
+
     public function test_large_figures_follow_the_page_language(): void
     {
         Cache::put(MemberCount::CACHE_KEY, 12345, 60);
