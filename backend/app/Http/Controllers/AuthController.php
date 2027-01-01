@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Auth\ResetCode;
 use App\Notifications\Inbox;
 
 use App\Http\ApiResponse;
@@ -107,7 +108,11 @@ class AuthController extends Controller
     {
         self::normalize($request, 'email');
         $data = $request->validate(['email' => ['required', 'email', 'max:254']], self::validationMessages());
-        Password::sendResetLink([...$data, 'account_status' => 'active']);
+        // Above the limit the answer stays the same; only no further mail is sent.
+        if (ResetCode::maySend($data['email'])
+            && Password::sendResetLink([...$data, 'account_status' => 'active']) !== Password::RESET_THROTTLED) {
+            ResetCode::sent($data['email']);
+        }
 
         return ApiResponse::ok(message: __('api.forgot_sent'));
     }
@@ -115,15 +120,21 @@ class AuthController extends Controller
     public function reset(Request $request): JsonResponse
     {
         self::normalize($request, 'email');
+        if (is_string($request->input('token'))) {
+            $request->merge(['token' => preg_replace('/[\s-]+/u', '', $request->input('token'))]);
+        }
         $data = $request->validate([
             'email' => ['required', 'email', 'max:254'],
-            'token' => ['required', 'string', 'size:64'],
+            'token' => ['required', 'string', 'max:64'],
             'password' => [...self::newPasswordRules(), 'confirmed'],
             'password_confirmation' => ['required', 'string'],
         ], self::validationMessages());
 
         $status = DB::transaction(function () use ($data) {
-            User::where('email', $data['email'])->lockForUpdate()->first();
+            $account = User::where('email', $data['email'])->lockForUpdate()->first();
+            if ($account && ! ResetCode::attempt($account)) {
+                return Password::INVALID_TOKEN;
+            }
 
             return Password::reset([...$data, 'account_status' => 'active'], function (User $user, string $password): void {
                 $user->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60), 'has_password' => true])->save();

@@ -30,6 +30,13 @@ Route::get('/.well-known/assetlinks.json', [App\Http\Controllers\PublicShareCont
 Route::get('/.well-known/apple-app-site-association', [App\Http\Controllers\PublicShareController::class, 'appleAssociation']);
 Route::get('/apple-app-site-association', [App\Http\Controllers\PublicShareController::class, 'appleAssociation']);
 
+// The "copy code" button of the password reset e-mail. The code follows "#", so it is never sent to the server.
+foreach (['kod' => 'tr', 'en/code' => 'en'] as $path => $language) {
+    Route::get($path, fn () => response()->view('website.reset_code', ['locale' => request()->is('en/*') ? 'en' : 'tr'])
+        ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow'))
+        ->middleware('throttle:60,1')->name('reset-code.'.$language);
+}
+
 Route::get('/', [WebsiteController::class, 'page'])->name('website.home');
 Route::get('/{slug}', [WebsiteController::class, 'page'])->whereIn('slug', [
     'nasil-calisir', 'ozellikler', 'guvenlik', 'gizlilik', 'kvkk', 'kullanim-kosullari',
